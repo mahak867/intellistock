@@ -1,4 +1,4 @@
-# 📈 IntelliStock
+# IntelliStock
 ### NSE/BSE Market Intelligence Platform
 
 > **One place for an Indian investor: stocks, mutual funds, bank accounts and deposits, with honest price ranges (not buy/sell tips), tax-lot harvesting, alerts and Zerodha integration.**
@@ -33,15 +33,15 @@ On a phone:
 
 ---
 
-## 🎯 Overview
+## Overview
 
-IntelliStock is a full-stack, production-ready market intelligence platform built for the Indian equity market (NSE/BSE). It combines deep learning (Bidirectional LSTM with Bahdanau Attention) with classical technical analysis to show likely price ranges, risk and costs for Indian stocks.
+IntelliStock is a full-stack market intelligence platform built for the Indian equity market (NSE/BSE). It combines deep learning (Bidirectional LSTM with Bahdanau Attention) with classical technical analysis to show likely price ranges, risk and costs for Indian stocks.
 
 **Status, honestly:** a working full-stack app with a real API, authentication, 320 automated tests and a React UI. Prices are placeholders until you load NSE end-of-day files (`scripts/fetch_data.py`, see `LICENSING.md`); NSE's current equity and index files are checked against the parser by the `Live data checks` workflow (last run: PASS on the 5 Nov 2026 files). It is not deployed anywhere, has no users, and the price-direction forecast has no demonstrated edge, so the app shows ranges and risk, not buy/sell calls you should trade on.
 
 ---
 
-## ✨ Key Features
+## Key Features
 
 | Category | Features |
 |---|---|
@@ -66,11 +66,11 @@ IntelliStock is a full-stack, production-ready market intelligence platform buil
 | **Monitoring** | Prometheus metrics, Grafana dashboards, Sentry error tracking, OpenTelemetry |
 | **Deployment** | Docker + Compose (`infra/docker/`); GitHub Actions CI runs the backend tests (`.github/workflows/ci.yml`); no automated cloud deploy yet |
 | **Database** | PostgreSQL + SQLAlchemy async, Alembic migrations, Redis cache |
-| **Testing** | 320 automated tests (pytest) — tools, data layer, API, backtest, security |
+| **Testing** | 321 automated tests (pytest; 318 pass and 3 are skipped in CI) — tools, data layer, API, backtest, security |
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -96,7 +96,7 @@ IntelliStock is a full-stack, production-ready market intelligence platform buil
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Prerequisites
 - Python 3.11+
@@ -149,7 +149,7 @@ pytest backend/tests/ ml/tests/ --cov=backend --cov=ml -v
 
 ---
 
-## 📊 Model Architecture
+## Model Architecture
 
 ### Primary: Bidirectional LSTM + Bahdanau Attention
 
@@ -193,7 +193,7 @@ Dense(1)  → predicted Close price
 
 ---
 
-## 🔒 Security
+## Security
 
 - **Passwords**: bcrypt with salt (passlib)
 - **JWT**: Access tokens (30 min) + Refresh tokens (7 days, stored in Redis)
@@ -207,25 +207,25 @@ Dense(1)  → predicted Close price
 
 ---
 
-## 🌐 API Reference
+## API Reference
 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
-| POST | `/api/v1/auth/register` | ❌ | Create account |
-| POST | `/api/v1/auth/login` | ❌ | Get JWT tokens |
-| POST | `/api/v1/auth/refresh` | ❌ | Rotate access token |
-| POST | `/api/v1/auth/logout` | ✅ | Revoke tokens |
-| GET  | `/api/v1/auth/me` | ✅ | Current user |
-| GET  | `/api/v1/predictions/{ticker}` | ✅ | Price forecast |
-| GET  | `/api/v1/predictions/{ticker}/signal` | ✅ | BUY/SELL/HOLD |
-| POST | `/api/v1/predictions/batch` | ✅ | Up to 10 tickers |
-| GET  | `/api/v1/predictions/{ticker}/history` | ✅ | Accuracy log |
-| GET  | `/api/v1/stocks/{ticker}/ohlcv` | ✅ | Historical OHLCV |
-| GET  | `/api/v1/stocks/{ticker}/indicators` | ✅ | Latest indicators |
-| GET  | `/api/v1/stocks/nifty50` | ✅ | NIFTY50 tickers |
-| GET  | `/api/v1/health` | ❌ | Liveness probe |
-| GET  | `/api/v1/health/ready` | ❌ | Readiness probe |
-| GET  | `/metrics` | ❌ | Prometheus metrics |
+| POST | `/api/v1/auth/register` | No | Create account |
+| POST | `/api/v1/auth/login` | No | Get JWT tokens |
+| POST | `/api/v1/auth/refresh` | No | Rotate access token |
+| POST | `/api/v1/auth/logout` | Yes | Revoke tokens |
+| GET  | `/api/v1/auth/me` | Yes | Current user |
+| GET  | `/api/v1/predictions/{ticker}` | Yes | Price forecast |
+| GET  | `/api/v1/predictions/{ticker}/signal` | Yes | BUY/SELL/HOLD |
+| POST | `/api/v1/predictions/batch` | Yes | Up to 10 tickers |
+| GET  | `/api/v1/predictions/{ticker}/history` | Yes | Accuracy log |
+| GET  | `/api/v1/stocks/{ticker}/ohlcv` | Yes | Historical OHLCV |
+| GET  | `/api/v1/stocks/{ticker}/indicators` | Yes | Latest indicators |
+| GET  | `/api/v1/stocks/nifty50` | Yes | NIFTY50 tickers |
+| GET  | `/api/v1/health` | No | Liveness probe |
+| GET  | `/api/v1/health/ready` | No | Readiness probe |
+| GET  | `/metrics` | No | Prometheus metrics |
 
 ---
 
@@ -240,7 +240,7 @@ python scripts/demo.py
 
 The first run installs and builds the web app (a few minutes). Then open http://localhost:3000 and sign in with `demo@example.com` / `Demo-Pass-2026!`. The demo uses a SQLite file (`data/demo.sqlite3`) and an in-memory cache, comes with a sample watchlist and portfolio, and shows **placeholder prices** (the app says so on screen). `DEMO_LITE` is refused outside `ENVIRONMENT=development`. Press Ctrl+C to stop.
 
-## 📏 Measured accuracy (real NSE prices)
+## Measured accuracy (real NSE prices)
 
 `python scripts/evaluate_real.py --dir <folder of CSVs>` runs the app's own walk-forward test (train on the past, predict forward, never peek) on a folder of daily price files and prints a scorecard. On 48 large-cap NSE stocks, 2016 to 2026 (a public GitHub dataset; it has no licence, so it is not included here):
 
@@ -278,7 +278,7 @@ Create alerts on the **Alerts** page. A Celery beat task checks them every `ALER
 
 Once connected: holdings and live prices come from your account, the portfolio shows live P&L, and price alerts use the live price and can be sent to Telegram (it is your own data feed). Orders are LIMIT, DAY, delivery (CNC) or intraday (MIS), one per confirmation. Set `BROKER_ORDERS_ENABLED=false` to allow holdings and prices only. IntelliStock is not a broker or a SEBI-registered adviser.
 
-## 🗄️ Database migrations
+## Database migrations
 
 Development creates tables automatically. Anywhere else, create them with Alembic before the API starts (the API Docker image does this on boot):
 
@@ -288,7 +288,7 @@ alembic check                                          # fails if the models hav
 alembic revision --autogenerate -m "describe change"   # after changing backend/models/db_models.py
 ```
 
-## ☁️ Cloud Deployment
+## Cloud Deployment
 
 ### GCP Cloud Run (recommended)
 ```bash
@@ -308,7 +308,7 @@ Set via GCP Secret Manager / AWS Secrets Manager — never in plaintext.
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 intellistock/
@@ -353,7 +353,7 @@ intellistock/
 
 ---
 
-## 📈 Results
+## Results
 
 | Model | RMSE (₹) | MAE (₹) | MAPE | Directional Acc |
 |---|---|---|---|---|
@@ -364,7 +364,7 @@ intellistock/
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 1. Fork the repository
 2. Create your feature branch (`git checkout -b feature/amazing-feature`)
@@ -375,16 +375,16 @@ intellistock/
 
 ---
 
-## 🖥️ Frontends
+## Frontends
 
 Two independent dashboards ship in this repo, both talking to the same backend API — pick either, or run both side by side:
 
 - **`frontend/`** — the original Streamlit dashboard. Install its dependencies **separately** from the backend's, in their own virtualenv: `pip install -r requirements-dashboard.txt`. This is a separate file from `requirements.txt` on purpose — Streamlit's dependency chain conflicts with the backend's pinned FastAPI version in one shared environment (see the comment at the top of `requirements-dashboard.txt`).
 - **`frontend-react/`** — a React/Next.js dashboard built on real [ReUI](https://github.com/keenthemes/reui) components. See `frontend-react/README.md` for setup.
 
-## ⚠️ Known Issues / Honest Limitations
+## Known Issues / Honest Limitations
 
-- Model performance numbers in this README are from a synthetic-data development run used to validate the pipeline (see [Results](#-results)) — not yet run against live NSE data.
+- Model performance numbers in this README are from a synthetic-data development run used to validate the pipeline (see [Results](#results)) — not yet run against live NSE data.
 - CI (`.github/workflows/ci.yml`) installs `requirements.txt` and runs `pytest backend/tests/`. It was added after an earlier broken workflow was removed; check the Actions tab for its current status. There is no automated deploy (Cloud Run or otherwise) yet.
 - Celery: `backend/core/celery_app.py` runs alert checks every `ALERT_CHECK_MINUTES` and a daily retrain (`RETRAIN_TICKERS`, default `RELIANCE`). Both tasks were run end to end through a real worker, Redis and Postgres on real NSE prices. Training reads the local NSE store when `DATA_PROVIDER` is `nse`/`local` (or `python train.py --data-source store`), otherwise Yahoo Finance. Retrained models are saved locally; wiring them to the model registry is not done.
 - Docker: CI builds the API image and boots it against Postgres and Redis, and brings up the whole `docker-compose.yml` stack (API, worker, scheduler, Flower, web app, Streamlit, Prometheus, Grafana), checks each service answers, and runs a Celery task through the worker.
@@ -395,7 +395,7 @@ Two independent dashboards ship in this repo, both talking to the same backend A
 
 ---
 
-## ⚖️ Fine print
+## Fine print
 
 **Not investment advice.** IntelliStock reads public data and does arithmetic. It does not know your situation and cannot see the future. It is not registered with SEBI as an investment adviser or research analyst, and nothing in it is a recommendation to buy or sell. Decide for yourself, and talk to a SEBI-registered adviser if you need advice.
 
@@ -415,13 +415,13 @@ Third-party code and its licences are listed in [THIRD_PARTY_NOTICES.md](THIRD_P
 
 ---
 
-## 📄 License
+## License
 
 MIT License — see [LICENSE](LICENSE) for details.
 
 ---
 
-## 👤 Author
+## Author
 
 Built as part of B.Tech Computer Science curriculum — designed to production standards for real-world deployment.
 
