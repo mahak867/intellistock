@@ -37,7 +37,7 @@ On a phone:
 
 IntelliStock is a full-stack market intelligence platform built for the Indian equity market (NSE/BSE). It combines deep learning (Bidirectional LSTM with Bahdanau Attention) with classical technical analysis to show likely price ranges, risk and costs for Indian stocks.
 
-**Status, honestly:** a working full-stack app with a real API, authentication, 320 automated tests and a React UI. Prices are placeholders until you load NSE end-of-day files (`scripts/fetch_data.py`, see `LICENSING.md`); NSE's current equity and index files are checked against the parser by the `Live data checks` workflow (last run: PASS on the 5 Nov 2026 files). It is not deployed anywhere, has no users, and the price-direction forecast has no demonstrated edge, so the app shows ranges and risk, not buy/sell calls you should trade on.
+**Status, honestly:** a working full-stack app with a real API, authentication, 321 automated tests and a React UI. Without data loaded, prices are synthetic paths scaled to typical NSE levels (labelled on every screen) until you load NSE end-of-day files (`scripts/fetch_data.py`, see `LICENSING.md`); NSE's current equity and index files are checked against the parser by the `Live data checks` workflow (last run: PASS on the 5 Nov 2026 files). It is not deployed anywhere, has no users, and the price-direction forecast has no demonstrated edge, so the app shows ranges and risk, not buy/sell calls you should trade on.
 
 ---
 
@@ -337,8 +337,8 @@ intellistock/
 │   │   └── engineer.py          # Zero-leakage feature engineering
 │   └── models/
 │       └── lstm.py              # BiLSTM+Attention, GRU, training loop
-├── frontend/
-│   └── app.py                   # Streamlit dashboard
+├── frontend-react/              # Next.js web app (the UI that gets new work)
+├── legacy/streamlit/            # the first UI, a Streamlit dashboard, kept for reference
 ├── infra/
 │   ├── docker/
 │   │   ├── Dockerfile.api       # Multi-stage production image
@@ -377,10 +377,8 @@ intellistock/
 
 ## Frontends
 
-Two independent dashboards ship in this repo, both talking to the same backend API — pick either, or run both side by side:
-
-- **`frontend/`** — the original Streamlit dashboard. Install its dependencies **separately** from the backend's, in their own virtualenv: `pip install -r requirements-dashboard.txt`. This is a separate file from `requirements.txt` on purpose — Streamlit's dependency chain conflicts with the backend's pinned FastAPI version in one shared environment (see the comment at the top of `requirements-dashboard.txt`).
-- **`frontend-react/`** — a React/Next.js dashboard built on real [ReUI](https://github.com/keenthemes/reui) components. See `frontend-react/README.md` for setup.
+- **`frontend-react/`** is the web app and the one that gets new work: a React/Next.js dashboard built on real [ReUI](https://github.com/keenthemes/reui) components. See `frontend-react/README.md` for setup.
+- **`legacy/streamlit/`** is the original Streamlit dashboard, kept for reference. It has its own dependency file because Streamlit conflicts with the API's pinned FastAPI version; see `legacy/streamlit/README.md`.
 
 ## Known Issues / Honest Limitations
 

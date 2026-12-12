@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth-context";
 import { getFundamentals, getNews, type Fundamentals, type NewsView } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { SkeletonLines } from "@/components/ui/skeleton";
 
 const fmt = (v: number | null | undefined, suf = "") => (v == null ? "—" : `${v.toLocaleString("en-IN", { maximumFractionDigits: 2 })}${suf}`);
 
@@ -46,7 +47,7 @@ function Research() {
           <CardHeader><CardTitle className="text-base text-foreground">{f?.name ?? sym}</CardTitle></CardHeader>
           <CardContent className="text-sm">
             {fErr && <p className="text-destructive">{fErr}</p>}
-            {!f && !fErr && <p className="text-muted-foreground">Loading…</p>}
+            {!f && !fErr && <SkeletonLines lines={6} label="Loading company facts" />}
             {f && (
               <>
                 <p className="mb-3 text-xs text-muted-foreground">{[f.sector, f.industry].filter(Boolean).join(" · ")}</p>
@@ -62,7 +63,7 @@ function Research() {
           <Card className="min-w-0">
             <CardHeader><CardTitle className="text-base text-foreground">Exchange announcements</CardTitle></CardHeader>
             <CardContent className="text-sm">
-              {!n ? <p className="text-muted-foreground">Loading…</p> : n.announcements.length === 0 ? <p className="text-muted-foreground">{n.errors.find((e) => e.includes("NSE")) ?? "No recent announcements."}</p> : (
+              {!n ? <SkeletonLines lines={4} label="Loading announcements" /> : n.announcements.length === 0 ? <p className="text-muted-foreground">{n.errors.find((e) => e.includes("NSE")) ?? "No recent announcements."}</p> : (
                 <ul className="space-y-2">{n.announcements.map((a, i) => (
                   <li key={i} className="border-b border-border pb-2 last:border-0"><p className="font-medium">{a.url ? <a href={a.url} target="_blank" rel="noopener noreferrer" className="hover:text-primary">{a.title}</a> : a.title}</p>
                     {a.detail && <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{a.detail}</p>}<p className="font-num text-xs text-muted-foreground">{a.published}</p></li>))}</ul>
@@ -72,7 +73,7 @@ function Research() {
           <Card className="min-w-0">
             <CardHeader><CardTitle className="text-base text-foreground">Headlines</CardTitle></CardHeader>
             <CardContent className="text-sm">
-              {!n ? <p className="text-muted-foreground">Loading…</p> : n.news.length === 0 ? <p className="text-muted-foreground">{n.errors.find((e) => e.startsWith("News")) ?? "No recent headlines."}</p> : (
+              {!n ? <SkeletonLines lines={4} label="Loading headlines" /> : n.news.length === 0 ? <p className="text-muted-foreground">{n.errors.find((e) => e.startsWith("News")) ?? "No recent headlines."}</p> : (
                 <ul className="space-y-2">{n.news.map((a) => (
                   <li key={a.url} className="border-b border-border pb-2 last:border-0"><a href={a.url} target="_blank" rel="noopener noreferrer" className="font-medium hover:text-primary">{a.title}</a>
                     <p className="text-xs text-muted-foreground">{[a.source, a.published ? new Date(a.published).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : null].filter(Boolean).join(" · ")}</p></li>))}</ul>

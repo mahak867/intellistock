@@ -7,6 +7,7 @@ import { ALL_TICKERS, SECTORS, demoQuote } from "@/lib/demo";
 import { PriceChart, type Hover } from "@/components/terminal/price-chart";
 import { Sparkline } from "@/components/terminal/sparkline";
 import { cn } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/lib/auth-context";
 import { addToWatchlist, getWatchlist, removeFromWatchlist } from "@/lib/api";
 
@@ -73,7 +74,7 @@ export default function DashboardPage() {
                 <span>L <b className="font-medium text-foreground">{inr(shown.low)}</b></span>
                 <span>C <b className="font-medium text-foreground">{inr(shown.close)}</b></span>
               </>
-            ) : <span>Loading…</span>}
+            ) : <span className="flex items-center gap-3" role="status"><span className="sr-only">Loading prices…</span><Skeleton className="h-3 w-20" /><Skeleton className="h-3 w-40" /></span>}
             <span className="ml-auto hidden sm:flex items-center gap-3">
               <i className="inline-block h-[3px] w-4 rounded bg-primary" /> forecast
               <i className="inline-block h-px w-4 bg-[#e6b450]" /> 20d
@@ -81,6 +82,7 @@ export default function DashboardPage() {
             </span>
           </div>
           <div className="h-[460px] p-1">
+            {!series && <Skeleton className="h-full w-full rounded-lg" />}
             {series && <PriceChart candles={series.candles} fan={series.fan} showMA={showMA} showFan={showFan} onHover={setHover} />}
           </div>
         </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { demoOhlcv } from "@/lib/demo";
@@ -28,7 +29,7 @@ function Backdrop() {
 export default function LoginPage() {
   const router = useRouter();
   const { signIn, token } = useAuth();
-  const [email, setEmail] = React.useState("demo@intellistock.app");
+  const [email, setEmail] = React.useState("demo@example.com") // the account scripts/demo.py creates;
   const [password, setPassword] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -82,6 +83,12 @@ export default function LoginPage() {
             className="h-11 w-full rounded-lg bg-primary font-medium text-primary-foreground transition-[transform,opacity] duration-150 active:scale-[0.98] disabled:opacity-60 focus-visible:outline-2 outline-offset-2 outline-primary">
             {submitting ? "Signing in…" : "Sign in"}
           </button>
+          {process.env.NEXT_PUBLIC_DEMO === "1" && (
+            <p className="text-center text-sm text-muted-foreground">
+              Just looking? <Link href="/dashboard" className="font-medium text-primary underline-offset-4 hover:underline">Open the demo</Link> without signing in.
+            </p>
+          )}
+          <p className="text-center text-xs text-muted-foreground"><Link href="/" className="underline-offset-4 hover:underline">About IntelliStock</Link></p>
         </form>
       </main>
     </div>

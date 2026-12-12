@@ -13,6 +13,17 @@ export const SECTORS: Record<string, string[]> = {
 };
 export const ALL_TICKERS = Object.values(SECTORS).flat();
 
+// Where each synthetic path sits over its last ~3 months: rough NSE price levels (INR), the same anchors the API's synthetic provider uses,
+// so demo holdings show believable gains and losses. Scale anchors, not quotes.
+export const REFERENCE_CLOSE: Record<string, number> = {
+  TCS: 3450, INFY: 1580, WIPRO: 255, HCLTECH: 1620, TECHM: 1540,
+  HDFCBANK: 990, ICICIBANK: 1400, SBIN: 860, KOTAKBANK: 2100, AXISBANK: 1180,
+  RELIANCE: 1420, ONGC: 245, NTPC: 345, POWERGRID: 295, COALINDIA: 395,
+  MARUTI: 12800, TMPV: 410, "M&M": 3250, "BAJAJ-AUTO": 8700,
+  HINDUNILVR: 2450, ITC: 415, NESTLEIND: 1220, BRITANNIA: 5800,
+  TATASTEEL: 160, JSWSTEEL: 1080, HINDALCO: 740,
+};
+
 function hash(s: string) {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
@@ -45,7 +56,7 @@ export function demoOhlcv(ticker: string, days = 260): Candle[] {
   const drift = 0.0004 + gauss(r) * 0.0002;
   const phase = 3 + r() * 4;
   let close = base;
-  return bizDays(new Date(), days).map((time, i) => {
+  const raw = bizDays(new Date(), days).map((time, i) => {
     const ret = drift + gauss(r) * vol + Math.sin((i / days) * phase) * 0.0009;
     const open = close * (1 + gauss(r) * 0.002);
     close = close * Math.exp(ret);
@@ -57,6 +68,12 @@ export function demoOhlcv(ticker: string, days = 260): Candle[] {
       volume: Math.round(Math.exp(14.2 + gauss(r) * 0.35) * (1 + 6 * Math.abs(ret))),
     };
   });
+  const ref = REFERENCE_CLOSE[ticker.toUpperCase().replace(/\.NS$/, "")];
+  if (!ref || !raw.length) return raw;
+  // Anchor the recent average, so the last close sits near the level without being a round number.
+  const recent = raw.slice(-60);
+  const k = ref / (recent.reduce((a, c) => a + c.close, 0) / recent.length);
+  return raw.map((c) => ({ ...c, open: c.open * k, high: c.high * k, low: c.low * k, close: c.close * k }));
 }
 
 export function sma(c: Candle[], n: number) {

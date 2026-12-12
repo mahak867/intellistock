@@ -9,6 +9,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { SkeletonLines } from "@/components/ui/skeleton";
 
 const inputCls = "font-num h-10 w-full min-w-0 rounded-lg border border-border bg-card px-3 text-sm outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30";
 const inr = (n: number | null | undefined) => (n == null ? "—" : `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`);
@@ -106,7 +107,7 @@ function Holdings({ token }: { token: string }) {
       <CardHeader><CardTitle className="text-base text-foreground">Holdings at Zerodha</CardTitle></CardHeader>
       <CardContent className="space-y-3">
         {err && <Note ok={false} text={err} />}
-        {!rows && !err && <p className="text-sm text-muted-foreground">Loading…</p>}
+        {!rows && !err && <SkeletonLines lines={4} label="Loading Zerodha holdings" />}
         {rows && rows.length === 0 && <p className="text-sm text-muted-foreground">No holdings in this Zerodha account.</p>}
         {rows && rows.length > 0 && (
           <div className="max-w-full overflow-x-auto rounded-lg border border-border">

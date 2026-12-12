@@ -167,3 +167,29 @@ button, [role="button"], .tap { -webkit-user-select: none; user-select: none; -w
 .tap:active { background: var(--accent); }
 /* Wide tables and charts scroll inside their own box, not the page. */
 .overflow-x-auto { overscroll-behavior-x: contain; }
+
+/* ── Motion ──────────────────────────────────────────────────────────────
+ * Transform and opacity only; UI 150-250 ms, reveals under 400 ms; all of it
+ * collapses under prefers-reduced-motion (rule near the top of this file). */
+.skeleton {
+  background: color-mix(in oklch, var(--muted), var(--foreground) 5%);
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
+}
+@keyframes skeleton-pulse { 50% { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+/* Page change inside the app: a short fade and rise. */
+.page-enter { animation: page-enter 220ms var(--ease-out) both; }
+@keyframes page-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Landing page: each block rises once as the page opens, staggered by --i. */
+.rise { animation: page-enter 380ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
+
+/* Ticker tape: one slow loop of demo quotes; pauses on hover/focus and stops for reduced motion. */
+.tape { animation: tape 60s linear infinite; }
+.tape-wrap:hover .tape, .tape-wrap:focus-within .tape { animation-play-state: paused; }
+@keyframes tape { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .tape { animation: none; } }
+
+/* Phone tab bar: the active marker slides between tabs. */
+.tab-marker { transition: transform 220ms var(--ease-out), opacity 150ms ease-out; }
