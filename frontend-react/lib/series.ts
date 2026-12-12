@@ -21,7 +21,7 @@ export function dataLabel(s: Series | null): string {
   if (s.source === "nse") return `NSE end-of-day prices, as of ${s.asOf}`;
   if (s.source === "local") return `local data store, as of ${s.asOf}`;
   if (s.source === "fixture") return "test fixture, synthetic prices in NSE layout";
-  return "placeholder prices, not market data";
+  return "demo prices: synthetic, scaled to typical NSE levels";
 }
 const API_ORIGIN = (process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8000/api/v1");
 

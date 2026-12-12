@@ -7,6 +7,7 @@ import { Dialog } from "radix-ui";
 import { LayoutDashboard, LineChart, History, Settings, LogOut, Briefcase, Calculator, BellRing, LifeBuoy, Ellipsis, Landmark, PiggyBank, Newspaper, Wallet } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { cn } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const NAV = [
   { href: "/dashboard", label: "Terminal", icon: LayoutDashboard },
@@ -38,12 +39,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [demo, loading, token, router]);
 
   if (!demo && (loading || !token)) {
-    return <div className="flex h-dvh items-center justify-center text-sm text-muted-foreground">Loading…</div>;
+    return <ShellSkeleton />;
   }
 
   const leave = () => { signOut(); router.replace("/login"); };
   const is = (href: string) => !!pathname?.startsWith(href);
   const moreActive = NAV.some((n) => !BAR.includes(n.href) && is(n.href));
+  const barItems = NAV.filter((n) => BAR.includes(n.href));
+  const barIndex = moreActive ? barItems.length : barItems.findIndex((n) => is(n.href));
 
   return (
     <div className="flex min-h-dvh">
@@ -76,7 +79,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <main className="min-w-0 flex-1 overflow-x-hidden pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
-        <div className="mx-auto max-w-[1400px] px-4 py-5 sm:px-8 sm:py-8">{children}</div>
+        <div key={pathname} className="page-enter mx-auto max-w-[1400px] px-4 py-5 sm:px-8 sm:py-8">{children}</div>
         <footer className="mx-auto max-w-[1400px] px-4 pb-6 text-[11px] leading-relaxed text-muted-foreground sm:px-8">
           Not investment advice. IntelliStock is not a SEBI-registered adviser; it shows ranges and replays of the past, not buy or sell calls.
           Free data sources can be late or wrong, and each screen says where its numbers come from.
@@ -84,8 +87,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </main>
 
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-sidebar/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-        <ul className="mx-auto grid max-w-md grid-cols-5">
-          {NAV.filter((n) => BAR.includes(n.href)).map(({ href, label, icon: Icon }) => {
+        <ul className="relative mx-auto grid max-w-md grid-cols-5">
+          {barIndex >= 0 && (
+            <li aria-hidden className="tab-marker pointer-events-none absolute left-0 top-0 flex w-1/5 justify-center" style={{ transform: `translateX(${barIndex * 100}%)` }}>
+              <span className="h-[2px] w-8 rounded-b bg-primary" />
+            </li>
+          )}
+          {barItems.map(({ href, label, icon: Icon }) => {
             const active = is(href);
             return (
               <li key={href}>
@@ -129,6 +137,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
+    </div>
+  );
+}
+
+/** Shown while the session is checked: the shell's shape, so the page does not jump when it arrives. */
+function ShellSkeleton() {
+  return (
+    <div className="flex min-h-dvh" role="status">
+      <span className="sr-only">Loading IntelliStock…</span>
+      <aside className="hidden w-[68px] shrink-0 flex-col items-center gap-3 border-r border-border bg-sidebar py-4 md:flex">
+        <Skeleton className="h-10 w-10 rounded-xl" />
+        {Array.from({ length: 7 }, (_, i) => <Skeleton key={i} className="mt-1.5 h-8 w-8 rounded-lg" />)}
+      </aside>
+      <div className="mx-auto w-full max-w-[1400px] space-y-5 px-4 py-5 sm:px-8 sm:py-8">
+        <Skeleton className="h-9 w-48" />
+        <Skeleton className="h-4 w-72" />
+        <Skeleton className="h-[360px] w-full rounded-xl" />
+      </div>
     </div>
   );
 }

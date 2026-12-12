@@ -10,6 +10,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { SkeletonLines } from "@/components/ui/skeleton";
 
 const inputCls = "font-num h-10 w-full min-w-0 rounded-lg border border-border bg-card px-3 text-sm outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30";
 
@@ -160,7 +161,7 @@ export default function AlertsPage() {
                   {result.skipped.map((s, i) => <div key={i} className="text-xs text-muted-foreground">{s.ticker}: {s.reason}</div>)}
                 </div>
               )}
-              {rows === null && !error && <p className="text-sm text-muted-foreground">Loading…</p>}
+              {rows === null && !error && <SkeletonLines lines={3} label="Loading alerts" />}
               {rows?.length === 0 && <p className="text-sm text-muted-foreground">No alerts yet. Add one above, for example TCS closing at or above a price you are watching.</p>}
               <ul className="space-y-2">
                 {rows?.map((a) => (

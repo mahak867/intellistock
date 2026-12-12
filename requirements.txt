@@ -49,8 +49,8 @@ opentelemetry-instrumentation-fastapi==0.45b0
 sentry-sdk[fastapi]==2.3.1
 
 # ─── Frontend / Dashboard ──────────────────────────────────────────────────────
-# The Streamlit dashboard (frontend/app.py) has its own dependency file —
-# see requirements-dashboard.txt — because its dependency chain conflicts
+# The legacy Streamlit dashboard (legacy/streamlit/frontend/app.py) has its own dependency file —
+# see legacy/streamlit/requirements.txt — because its dependency chain conflicts
 # with fastapi==0.111.0 above in a single shared environment (streamlit
 # transitively needs starlette>=0.46; fastapi 0.111.0 needs starlette<0.38).
 # Install it into a separate virtualenv if you need the Streamlit dashboard.

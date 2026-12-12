@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth-context";
 import { TOOLS, type Tool } from "@/lib/tools";
 import { Generic, LineSvg, SourceBanner, Stat, Table } from "@/components/tools/result";
 import { cn } from "@/lib/utils";
+import { SkeletonLines } from "@/components/ui/skeleton";
 
 const API = process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8000/api/v1";
 type Vals = Record<string, string>;
@@ -362,7 +363,7 @@ function ToolsInner() {
             </form>
           )}
           {err && <div role="alert" className="rounded-lg border border-destructive/50 bg-destructive/10 px-3 py-2 text-sm text-destructive">{err}</div>}
-          {busy && !data && tool.fields.length === 0 && <p className="text-sm text-muted-foreground">Loading…</p>}
+          {busy && !data && tool.fields.length === 0 && <SkeletonLines lines={5} label="Calculating" />}
           {data && <div className="min-w-0 rounded-xl border border-border bg-card/40 p-4"><ToolView tool={tool} data={data} /></div>}
         </section>
       </div>
